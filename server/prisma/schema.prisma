@@ -1,0 +1,68 @@
+// Prisma schema for Sales, Targets, Finance & Reporting app
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Product {
+  id        Int       @id @default(autoincrement())
+  name      String
+  price     Decimal
+
+  targets   Target[]
+  sales     Sale[]
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@unique([name])
+}
+
+model Target {
+  id             Int      @id @default(autoincrement())
+  productId      Int
+  targetQuantity Int
+  // targetValue = product.price * targetQuantity (computed in backend)
+
+  product        Product  @relation(fields: [productId], references: [id])
+
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([productId])
+}
+
+model Sale {
+  id        Int      @id @default(autoincrement())
+  productId Int
+  date      DateTime
+  quantity  Int
+  unitPrice Decimal
+  // saleValue = quantity * unitPrice (computed in backend)
+
+  product   Product  @relation(fields: [productId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([productId, date])
+}
+
+model Cost {
+  id          Int      @id @default(autoincrement())
+  date        DateTime
+  fixedCost    Decimal
+  variableCost Decimal
+  // totalCost = fixedCost + variableCost (computed in backend)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([date])
+}
+
